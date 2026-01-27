@@ -2,8 +2,9 @@ import os
 import re
 import time
 import threading
-from queue import Queue
-
+from queue_manager import file_queue
+import uvicorn
+from api import app
 from watchdog.observers import Observer
 from watchdog.events import FileSystemEventHandler
 
@@ -14,7 +15,6 @@ from database import init_db, insert_file_record
 
 setup_logging()
 
-file_queue = Queue()
 pattern = re.compile(FILE_PATTERN)
 
 
@@ -78,6 +78,13 @@ def main():
 
     log_event("watcher_started", message="Folder watcher started", path=WATCH_PATH,
               status="OK")
+
+    api_thread = threading.Thread(
+        target=lambda: uvicorn.run(app, host="0.0.0.0", port=8000, log_level="info"),
+        daemon=True,
+        name="FastAPI"
+    )
+    api_thread.start()
 
     try:
         while True:

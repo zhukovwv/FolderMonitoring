@@ -2,3 +2,4 @@ watchdog
 python-dotenv
 sqlalchemy
 pytest
+fastapi
