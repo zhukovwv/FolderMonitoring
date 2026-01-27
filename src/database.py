@@ -1,6 +1,6 @@
-from datetime import datetime
 from sqlalchemy import create_engine, Column, Integer, String, Text
 from sqlalchemy.orm import declarative_base, sessionmaker
+from datetime import datetime, UTC
 
 from settings import DATABASE_URL
 
@@ -19,7 +19,7 @@ class FileRecord(Base):
     lines = Column(Integer, nullable=True)
     words = Column(Integer, nullable=True)
     error = Column(Text, nullable=True)
-    created_at = Column(String, default=lambda: datetime.utcnow().isoformat())
+    created_at = Column(String, default=lambda: datetime.now(UTC).isoformat())
     processed_at = Column(String, nullable=True)
 
 
@@ -52,7 +52,7 @@ def update_file_record(path: str, status: str, lines: int, words: int, error: st
             record.lines = lines
             record.words = words
             record.error = error
-            record.processed_at = datetime.utcnow().isoformat()
+            record.processed_at = datetime.now(UTC).isoformat()
             db.commit()
     finally:
         db.close()
