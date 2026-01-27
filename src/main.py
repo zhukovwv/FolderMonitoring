@@ -10,6 +10,7 @@ from watchdog.events import FileSystemEventHandler
 from settings import WATCH_PATH, FILE_PATTERN, STABILIZE_WAIT_SECONDS
 from logger import setup_logging, log_event
 from worker import FileWorker
+from database import init_db, insert_file_record
 
 setup_logging()
 
@@ -38,11 +39,16 @@ def handle_new_file(path):
     def stabilize_and_queue():
         if wait_for_stable_size(path):
             file_queue.put(path)
+            insert_file_record(path)
             log_event("queued", message="File added to queue",
-                      path=path, status="WAITING")
+                      path=path, status="QUEUED")
         else:
-            log_event("skipped_unstable", message="File size not stable, skipping",
-                      path=path, status="FAILED")
+            log_event(
+                "skipped_unstable",
+                message="File size not stable, skipping",
+                path=path,
+                status="FAILED",
+            )
 
     threading.Thread(target=stabilize_and_queue, daemon=True).start()
 
@@ -60,6 +66,8 @@ class TestFileHandler(FileSystemEventHandler):
 def main():
     os.makedirs(WATCH_PATH, exist_ok=True)
 
+    init_db()
+
     worker = FileWorker(file_queue)
     worker.start()
 
@@ -68,8 +76,8 @@ def main():
     observer.schedule(event_handler, WATCH_PATH, recursive=False)
     observer.start()
 
-    log_event("watcher_started", message="Folder watcher started",
-              path=WATCH_PATH, status="OK")
+    log_event("watcher_started", message="Folder watcher started", path=WATCH_PATH,
+              status="OK")
 
     try:
         while True:

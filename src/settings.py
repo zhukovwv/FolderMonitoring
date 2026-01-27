@@ -9,3 +9,8 @@ FILE_PATTERN = r"^test_\d+\.txt$"
 
 STABILIZE_WAIT_SECONDS = 2
 LOG_FILE = "service.log"
+
+RETRY_DELAYS = [1, 3, 5]
+
+# database
+DATABASE_URL = "sqlite:///./files.db"
