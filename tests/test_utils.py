@@ -1,5 +1,5 @@
 import re
-from settings import FILE_PATTERN
+from src.config.settings import FILE_PATTERN
 
 
 

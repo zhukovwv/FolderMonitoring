@@ -4,8 +4,8 @@ import tempfile
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-import database
-from database import Base, FileRecord
+from src.infrastructure import database
+from src.infrastructure.database import Base, FileRecord
 
 
 def setup_test_db():

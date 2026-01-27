@@ -1,13 +1,13 @@
 import logging
-from settings import LOG_FILE
+from config.settings import LOG_FILE
 
 
 class ContextFilter(logging.Filter):
     def filter(self, record):
-        record.event = getattr(record, "event", "None")
-        record.path = getattr(record, "path", "None")
-        record.status = getattr(record, "status", "None")
-        record.error = getattr(record, "error", "None")
+        record.event = getattr(record, "event", "-")
+        record.path = getattr(record, "path", "-")
+        record.status = getattr(record, "status", "-")
+        record.error = getattr(record, "error", "-")
         return True
 
 
@@ -37,10 +37,5 @@ def setup_logging():
 def log_event(event, message="", path="", status="", error=""):
     logging.info(
         message,
-        extra={
-            "event": event,
-            "path": path,
-            "status": status,
-            "error": error,
-        },
+        extra={"event": event, "path": path, "status": status, "error": error},
     )
