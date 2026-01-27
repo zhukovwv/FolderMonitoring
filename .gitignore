@@ -210,4 +210,7 @@ ENV/
 
 # mkdocs documentation
 /site
-../test_*.txt
+
+# watch folder data
+watch_folder/*
+
