@@ -34,8 +34,25 @@ def setup_logging():
     logger.addFilter(ContextFilter())
 
 
-def log_event(event, message="", path="", status="", error=""):
-    logging.info(
-        message,
-        extra={"event": event, "path": path, "status": status, "error": error},
-    )
+def log_event(event, message="", path="", status="", error="", level="info"):
+    logger = logging.getLogger()
+
+    extra = {
+        "event": event,
+        "path": path,
+        "status": status,
+        "error": error,
+    }
+
+    level = level.lower()
+
+    if level == "debug":
+        logger.debug(message, extra=extra)
+    elif level == "warning":
+        logger.warning(message, extra=extra)
+    elif level == "error":
+        logger.error(message, extra=extra)
+    elif level == "critical":
+        logger.critical(message, extra=extra)
+    else:
+        logger.info(message, extra=extra)
