@@ -2,7 +2,7 @@ from datetime import datetime, UTC
 from sqlalchemy import create_engine, Column, Integer, String, Text
 from sqlalchemy.orm import declarative_base, sessionmaker
 
-from config.settings import DATABASE_URL
+from src.config.settings import DATABASE_URL
 
 engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
 SessionLocal = sessionmaker(bind=engine)
@@ -49,3 +49,12 @@ def update_file_record(path, status, lines, words, error):
         record.processed_at = datetime.now(UTC).isoformat()
         db.commit()
     db.close()
+
+
+def get_db_session():
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+

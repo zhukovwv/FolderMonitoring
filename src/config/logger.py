@@ -1,5 +1,5 @@
 import logging
-from config.settings import LOG_FILE
+from src.config.settings import LOG_FILE
 
 
 class ContextFilter(logging.Filter):

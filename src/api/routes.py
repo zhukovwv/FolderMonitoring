@@ -2,8 +2,9 @@ from fastapi import APIRouter
 from fastapi.concurrency import run_in_threadpool
 from sqlalchemy import func
 
-from infrastructure.database import SessionLocal, FileRecord
-from infrastructure.queue_manager import file_queue
+from src.infrastructure.database import SessionLocal, FileRecord
+from src.infrastructure.queue_manager import file_queue
+
 
 router = APIRouter()
 

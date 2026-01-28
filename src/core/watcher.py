@@ -5,10 +5,10 @@ import threading
 from watchdog.events import FileSystemEventHandler
 from watchdog.observers import Observer
 
-from config.logger import log_event
-from config.settings import WATCH_PATH, FILE_PATTERN, STABILIZE_WAIT_SECONDS
-from infrastructure.queue_manager import file_queue
-from infrastructure.database import insert_file_record
+from src.config.logger import log_event
+from src.config.settings import WATCH_PATH, FILE_PATTERN, STABILIZE_WAIT_SECONDS
+from src.infrastructure.queue_manager import file_queue
+from src.infrastructure.database import insert_file_record
 
 pattern = re.compile(FILE_PATTERN)
 

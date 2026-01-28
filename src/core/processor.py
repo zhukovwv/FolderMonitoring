@@ -1,8 +1,8 @@
 import time
 from typing import Tuple, Dict, Optional
 
-from config.logger import log_event
-from config.settings import RETRY_DELAYS
+from src.config.logger import log_event
+from src.config.settings import RETRY_DELAYS
 
 
 def calculate_metrics(content: str) -> Tuple[int, int]:

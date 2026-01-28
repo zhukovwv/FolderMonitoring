@@ -8,6 +8,7 @@ from config.logger import setup_logging
 from config.settings import API_HOST, API_PORT
 from core.watcher import start_watcher
 from infrastructure.database import init_db
+from infrastructure.queue_manager import file_queue
 from infrastructure.worker import FileWorker
 
 
@@ -21,7 +22,7 @@ def main():
     setup_logging()
     init_db()
 
-    FileWorker().start()
+    FileWorker(file_queue).start()
     observer = start_watcher()
 
     api_thread = threading.Thread(target=start_api, daemon=True)
