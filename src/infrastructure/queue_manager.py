@@ -1,3 +1,4 @@
 from queue import Queue
 
-file_queue = Queue()
+# Очередь путей к файлам, ожидающих обработки worker'ом
+file_queue: Queue[str] = Queue()
