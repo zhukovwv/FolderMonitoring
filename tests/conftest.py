@@ -29,10 +29,16 @@ def clean_tables():
 
 @pytest.fixture
 def db_session():
-    """Одна сессия, которую будут использовать И тест, И API"""
     db = TestingSessionLocal()
     yield db
     db.close()
+
+
+@pytest.fixture(autouse=True)
+def override_sessionlocal(monkeypatch, db_session):
+    from src.infrastructure import database
+
+    monkeypatch.setattr(database, "SessionLocal", lambda: db_session)
 
 
 @pytest.fixture
@@ -40,7 +46,6 @@ def client(db_session):
     app = FastAPI()
     app.include_router(router)
 
-    # 👇 API будет использовать ТУ ЖЕ сессию что и тест
     def override_get_db():
         yield db_session
 
