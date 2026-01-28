@@ -1,14 +1,11 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from fastapi.concurrency import run_in_threadpool
-
-from src.infrastructure.repository import get_stats, get_last_files
-from src.infrastructure.queue_manager import file_queue
-from src.api.schemas import FileOut, HealthOut, StatsOut
-from typing import List
-from fastapi import Depends
 from sqlalchemy.orm import Session
-from src.infrastructure.database import get_db_session
 
+from src.api.schemas import FileOut, HealthOut, StatsOut
+from src.infrastructure.database import get_db_session
+from src.infrastructure.queue_manager import file_queue
+from src.infrastructure.repository import get_last_files, get_stats
 
 router = APIRouter()
 
@@ -28,6 +25,6 @@ async def stats(db: Session = Depends(get_db_session)):
     }
 
 
-@router.get("/files", response_model=List[FileOut])
+@router.get("/files", response_model=list[FileOut])
 async def files(db: Session = Depends(get_db_session)):
     return await run_in_threadpool(get_last_files, db, 20)

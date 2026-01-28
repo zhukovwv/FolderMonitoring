@@ -30,7 +30,13 @@ class FileWorker:
             except Empty:
                 continue
 
-            log_event("processing", "Started processing file", path=path, status="PROCESSING", level="info")
+            log_event(
+                "processing",
+                "Started processing file",
+                path=path,
+                status="PROCESSING",
+                level="info",
+            )
 
             try:
                 data = process_file(path)

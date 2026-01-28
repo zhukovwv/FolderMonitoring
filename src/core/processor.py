@@ -1,12 +1,11 @@
 from config.settings import RETRY_DELAYS
-from src.core.utils import retry
 from src.config.logger import log_event
-
+from src.core.utils import retry
 
 
 def process_file(path: str) -> dict:
     def read_file():
-        with open(path, "r", encoding="utf-8") as f:
+        with open(path, encoding="utf-8") as f:
             return f.readlines()
 
     try:
@@ -34,7 +33,9 @@ def process_file(path: str) -> dict:
         }
 
     except Exception as e:
-        log_event("failed", "Processing failed after retries", path=path, error=str(e), level="error")
+        log_event(
+            "failed", "Processing failed after retries", path=path, error=str(e), level="error"
+        )
 
         return {
             "status": "FAILED",

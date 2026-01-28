@@ -1,6 +1,6 @@
 import re
-from src.config.settings import FILE_PATTERN
 
+from src.config.settings import FILE_PATTERN
 
 
 def test_valid_filenames():

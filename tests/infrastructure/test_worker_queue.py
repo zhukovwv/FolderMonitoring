@@ -26,13 +26,15 @@ def test_worker_processes_queue(monkeypatch):
         }
 
     def fake_update_file_record(path, status, lines, words, error):
-        db_updates.append({
-            "path": path,
-            "status": status,
-            "lines": lines,
-            "words": words,
-            "error": error,
-        })
+        db_updates.append(
+            {
+                "path": path,
+                "status": status,
+                "lines": lines,
+                "words": words,
+                "error": error,
+            }
+        )
 
     monkeypatch.setattr("src.infrastructure.worker.process_file", fake_process_file)
     monkeypatch.setattr("src.infrastructure.worker.update_file_record", fake_update_file_record)

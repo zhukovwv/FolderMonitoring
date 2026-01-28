@@ -1,14 +1,14 @@
 from contextlib import asynccontextmanager
-from fastapi import FastAPI
+
 import uvicorn
+from fastapi import FastAPI
 
 from src.api.routes import router
-from src.config.logger import setup_logging, log_event
+from src.config.logger import log_event, setup_logging
 from src.config.settings import WATCH_PATH
+from src.core.watcher import FileEventHandler, FolderWatcher
 from src.infrastructure.queue_manager import file_queue
 from src.infrastructure.worker import FileWorker
-from src.core.watcher import FolderWatcher, FileEventHandler
-
 
 event_handler = FileEventHandler(file_queue)
 worker = FileWorker(file_queue, event_handler)

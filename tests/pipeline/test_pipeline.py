@@ -1,12 +1,12 @@
 from fastapi.testclient import TestClient
 
-from src.infrastructure.worker import FileWorker
-from src.infrastructure.queue_manager import file_queue
 from src.infrastructure.database import (
-    SessionLocal,
     FileRecord,
+    SessionLocal,
     insert_file_record,
 )
+from src.infrastructure.queue_manager import file_queue
+from src.infrastructure.worker import FileWorker
 from src.main import app
 
 

@@ -1,5 +1,6 @@
-from datetime import datetime, UTC
-from sqlalchemy import create_engine, Column, Integer, String, Text
+from datetime import UTC, datetime
+
+from sqlalchemy import Column, Integer, String, Text, create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 
 from src.config.settings import DATABASE_URL
@@ -57,4 +58,3 @@ def get_db_session():
         yield db
     finally:
         db.close()
-

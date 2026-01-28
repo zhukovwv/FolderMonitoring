@@ -2,11 +2,13 @@ from src.infrastructure.database import FileRecord
 
 
 def test_stats_endpoint(client, db_session):
-    db_session.add_all([
-        FileRecord(path="a.txt", status="OK"),
-        FileRecord(path="b.txt", status="FAILED"),
-        FileRecord(path="c.txt", status="OK"),
-    ])
+    db_session.add_all(
+        [
+            FileRecord(path="a.txt", status="OK"),
+            FileRecord(path="b.txt", status="FAILED"),
+            FileRecord(path="c.txt", status="OK"),
+        ]
+    )
     db_session.commit()
 
     response = client.get("/stats")

@@ -1,13 +1,12 @@
 import os
-import time
 import threading
-from watchdog.observers import Observer
+import time
+
 from watchdog.events import FileSystemEventHandler
+from watchdog.observers import Observer
 
 from config.settings import FILE_PATTERN
 from src.config.logger import log_event
-
-
 
 
 class FileEventHandler(FileSystemEventHandler):
