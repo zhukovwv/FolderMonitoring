@@ -1,8 +1,8 @@
 from fastapi.testclient import TestClient
 
-from src.infrastructure.worker import FileWorker
+from src.infrastructure.database import FileRecord, insert_file_record
 from src.infrastructure.queue_manager import file_queue
-from src.infrastructure.database import insert_file_record, FileRecord
+from src.infrastructure.worker import FileWorker
 from src.main import app
 
 
@@ -23,6 +23,7 @@ def test_full_pipeline(tmp_path):
     file_queue.join()
 
     from src.infrastructure.database import SessionLocal
+
     db = SessionLocal()
     record = db.query(FileRecord).filter_by(path=str(file_path)).first()
 

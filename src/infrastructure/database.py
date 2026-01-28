@@ -1,6 +1,7 @@
-from sqlalchemy import create_engine, Column, Integer, String
+from datetime import UTC, datetime
+
+from sqlalchemy import Column, Integer, String, create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
-from datetime import datetime, UTC
 
 from src.config.settings import DATABASE_URL
 

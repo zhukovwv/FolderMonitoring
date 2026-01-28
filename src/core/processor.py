@@ -1,5 +1,5 @@
-from src.config.settings import RETRY_DELAYS
 from src.config.logger import log_event
+from src.config.settings import RETRY_DELAYS
 from src.core.utils import retry
 
 

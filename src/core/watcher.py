@@ -5,8 +5,8 @@ import time
 from watchdog.events import FileSystemEventHandler
 from watchdog.observers import Observer
 
-from src.config.settings import FILE_PATTERN
 from src.config.logger import log_event
+from src.config.settings import FILE_PATTERN
 
 
 class FileEventHandler(FileSystemEventHandler):

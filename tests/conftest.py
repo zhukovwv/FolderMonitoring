@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -7,7 +9,11 @@ from sqlalchemy.orm import sessionmaker
 from src.api.routes import router
 from src.infrastructure.database import Base, get_db_session
 
-TEST_DB_URL = "sqlite:///./test_files.db"
+BASE_DIR = Path(__file__).resolve().parents[1]
+TEST_DB_PATH = BASE_DIR / "data" / "db" / "test_files.db"
+TEST_DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+
+TEST_DB_URL = f"sqlite:///{TEST_DB_PATH}"
 
 engine = create_engine(TEST_DB_URL, connect_args={"check_same_thread": False})
 TestingSessionLocal = sessionmaker(bind=engine)
