@@ -3,13 +3,13 @@ import threading
 import uvicorn
 from fastapi import FastAPI
 
-from api.routes import router
-from config.logger import setup_logging
-from config.settings import API_HOST, API_PORT
-from core.watcher import start_watcher
-from infrastructure.database import init_db
-from infrastructure.queue_manager import file_queue
-from infrastructure.worker import FileWorker
+from src.api.routes import router
+from src.config.logger import setup_logging
+from src.config.settings import API_HOST, API_PORT
+from src.core.watcher import start_watcher
+from src.infrastructure.database import init_db
+from src.infrastructure.queue_manager import file_queue
+from src.infrastructure.worker import FileWorker
 
 
 def start_api():
