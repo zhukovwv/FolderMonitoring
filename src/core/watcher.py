@@ -1,60 +1,82 @@
 import os
-import re
 import time
 import threading
-from watchdog.events import FileSystemEventHandler
 from watchdog.observers import Observer
+from watchdog.events import FileSystemEventHandler
 
+from config.settings import FILE_PATTERN
 from src.config.logger import log_event
-from src.config.settings import WATCH_PATH, FILE_PATTERN, STABILIZE_WAIT_SECONDS
-from src.infrastructure.queue_manager import file_queue
-from src.infrastructure.database import insert_file_record
-
-pattern = re.compile(FILE_PATTERN)
 
 
-def wait_for_stable_size(path):
-    try:
-        size1 = os.path.getsize(path)
-        time.sleep(STABILIZE_WAIT_SECONDS)
-        size2 = os.path.getsize(path)
-        return size1 == size2
-    except FileNotFoundError:
-        return False
 
 
-def handle_new_file(path):
-    filename = os.path.basename(path)
-    if not pattern.match(filename):
-        return
+class FileEventHandler(FileSystemEventHandler):
+    def __init__(self, queue):
+        self.queue = queue
+        self.processing_files = set()
+        self.lock = threading.Lock()
 
-    log_event("detected", "File detected", path)
-
-    def stabilize():
-        if wait_for_stable_size(path):
-            file_queue.put(path)
-            insert_file_record(path)
-            log_event("queued", "File queued", path, "QUEUED")
-        else:
-            log_event("skipped", "File unstable", path, "FAILED")
-
-    threading.Thread(target=stabilize, daemon=True).start()
-
-
-class TestFileHandler(FileSystemEventHandler):
     def on_created(self, event):
         if not event.is_directory:
-            handle_new_file(event.src_path)
+            self._handle_event(event.src_path)
 
     def on_moved(self, event):
         if not event.is_directory:
-            handle_new_file(event.dest_path)
+            self._handle_event(event.dest_path)
+
+    def _handle_event(self, path):
+        filename = os.path.basename(path)
+
+        if not FILE_PATTERN.match(filename):
+            return
+
+        log_event("detected", "File detected", path=path)
+
+        # 🔒 Защита от дублей
+        with self.lock:
+            if path in self.processing_files:
+                return
+            self.processing_files.add(path)
+
+        # 📏 Стабилизация файла
+        if not self._wait_for_stable_size(path):
+            log_event("failed", "File size not stable", path=path, status="FAILED")
+            with self.lock:
+                self.processing_files.discard(path)
+            return
+
+        self.queue.put(path)
+        log_event("queued", "File added to queue", path=path, status="QUEUED")
+
+    def _wait_for_stable_size(self, path, wait_time=2):
+        try:
+            size1 = os.path.getsize(path)
+            time.sleep(wait_time)
+            size2 = os.path.getsize(path)
+            return size1 == size2
+        except OSError as e:
+            log_event("error", "Error checking file size", path=path, error=str(e), level="error")
+            return False
+
+    def mark_done(self, path):
+        """Вызывается worker'ом после обработки файла"""
+        with self.lock:
+            self.processing_files.discard(path)
 
 
-def start_watcher():
-    os.makedirs(WATCH_PATH, exist_ok=True)
-    observer = Observer()
-    observer.schedule(TestFileHandler(), WATCH_PATH, recursive=False)
-    observer.start()
-    log_event("watcher_started", "Watcher started", WATCH_PATH, "OK")
-    return observer
+class FolderWatcher:
+    def __init__(self, path, handler: FileEventHandler):
+        self.observer = Observer()
+        self.path = path
+        self.handler = handler
+
+    def start(self):
+        log_event("watcher_start", f"Watching folder: {self.path}")
+        self.observer.schedule(self.handler, self.path, recursive=False)
+        self.observer.start()
+
+    def stop(self):
+        log_event("watcher_stop", "Stopping folder watcher")
+        self.observer.stop()
+        self.observer.join()
+        log_event("watcher_stop", "Folder watcher stopped")
