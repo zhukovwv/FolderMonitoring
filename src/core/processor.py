@@ -1,20 +1,29 @@
+from typing import Callable, List
+
 from src.config.logger import log_event
 from src.config.settings import RETRY_DELAYS
+from src.core.types import FileProcessResult
 from src.core.utils import retry
 
 
-def process_file(path: str) -> dict:
-    def read_file():
-        with open(path, encoding="utf-8") as f:
-            return f.readlines()
+def _read_file(path: str) -> List[str]:
+    with open(path, encoding="utf-8") as f:
+        return f.readlines()
+
+
+def process_file(path: str) -> FileProcessResult:
+    """
+    Читает файл с ретраями и считает метрики.
+    Возвращает строго типизированный результат.
+    """
 
     try:
         lines = retry(
-            read_file,
+            lambda: _read_file(path),
             delays=RETRY_DELAYS,
             on_retry=lambda attempt, e: log_event(
-                "retry",
-                f"Retry {attempt} reading file",
+                event="retry",
+                message=f"Retry {attempt} reading file",
                 path=path,
                 error=str(e),
                 status="RETRY",
@@ -22,8 +31,8 @@ def process_file(path: str) -> dict:
             ),
         )
 
-        lines_count = len(lines)
-        words_count = sum(len(line.split()) for line in lines)
+        lines_count: int = len(lines)
+        words_count: int = sum(len(line.split()) for line in lines)
 
         return {
             "status": "OK",
@@ -34,7 +43,11 @@ def process_file(path: str) -> dict:
 
     except Exception as e:
         log_event(
-            "failed", "Processing failed after retries", path=path, error=str(e), level="error"
+            event="failed",
+            message="Processing failed after retries",
+            path=path,
+            error=str(e),
+            level="error",
         )
 
         return {
