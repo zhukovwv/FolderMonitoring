@@ -3,7 +3,6 @@ import re
 import threading
 import time
 from queue import Queue
-from typing import Set
 
 from watchdog.events import FileSystemEvent, FileSystemEventHandler
 from watchdog.observers import Observer
@@ -22,7 +21,7 @@ class FileEventHandler(FileSystemEventHandler):
 
     def __init__(self, queue: Queue[str]) -> None:
         self.queue: Queue[str] = queue
-        self.processing_files: Set[str] = set()
+        self.processing_files: set[str] = set()
         self.lock = threading.Lock()
 
     # ---------- Watchdog events ----------

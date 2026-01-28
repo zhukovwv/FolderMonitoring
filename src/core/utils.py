@@ -1,13 +1,11 @@
 import time
-from typing import Callable, Iterable, TypeVar, Tuple, Type
-
-T = TypeVar("T")
+from collections.abc import Callable, Iterable
 
 
-def retry(
+def retry[T](
     operation: Callable[[], T],
     delays: Iterable[float],
-    exceptions: Type[BaseException] | Tuple[Type[BaseException], ...] = Exception,
+    exceptions: type[BaseException] | tuple[type[BaseException], ...] = Exception,
     on_retry: Callable[[int, BaseException], None] | None = None,
 ) -> T:
     """
@@ -28,17 +26,12 @@ def retry(
         Последнее возникшее исключение, если все попытки исчерпаны.
     """
 
-    last_exception: BaseException | None = None
-
     for attempt, delay in enumerate(delays, start=1):
         try:
             return operation()
         except exceptions as exc:
-            last_exception = exc
-
             if on_retry:
                 on_retry(attempt, exc)
-
             time.sleep(delay)
 
     # Последняя попытка без перехвата — если упадёт, пробросит исключение наружу

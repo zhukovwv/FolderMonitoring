@@ -1,11 +1,10 @@
+from collections.abc import Generator
 from datetime import UTC, datetime
-from typing import Generator, Optional
 
 from sqlalchemy import Integer, String, create_engine
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker, Session
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column, sessionmaker
 
 from src.config.settings import DATABASE_URL
-
 
 # ---------- Engine & Session ----------
 
@@ -15,11 +14,13 @@ SessionLocal = sessionmaker(bind=engine)
 
 # ---------- Base Model ----------
 
+
 class Base(DeclarativeBase):
     """Базовый класс для всех ORM-моделей."""
 
 
 # ---------- ORM Model ----------
+
 
 class FileRecord(Base):
     """
@@ -32,17 +33,16 @@ class FileRecord(Base):
     path: Mapped[str] = mapped_column(String, nullable=False)
     status: Mapped[str] = mapped_column(String, nullable=False)
 
-    lines: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
-    words: Mapped[Optional[int]] = mapped_column(Integer, nullable=True)
-    error: Mapped[Optional[str]] = mapped_column(String, nullable=True)
+    lines: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    words: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    error: Mapped[str | None] = mapped_column(String, nullable=True)
 
-    created_at: Mapped[str] = mapped_column(
-        String, default=lambda: datetime.now(UTC).isoformat()
-    )
-    processed_at: Mapped[Optional[str]] = mapped_column(String, nullable=True)
+    created_at: Mapped[str] = mapped_column(String, default=lambda: datetime.now(UTC).isoformat())
+    processed_at: Mapped[str | None] = mapped_column(String, nullable=True)
 
 
 # ---------- Dependency ----------
+
 
 def get_db_session() -> Generator[Session, None, None]:
     """
@@ -58,6 +58,7 @@ def get_db_session() -> Generator[Session, None, None]:
 
 # ---------- CRUD Operations ----------
 
+
 def insert_file_record(path: str) -> None:
     """
     Создаёт запись о файле со статусом QUEUED.
@@ -71,9 +72,9 @@ def insert_file_record(path: str) -> None:
 def update_file_record(
     path: str,
     status: str,
-    lines: Optional[int],
-    words: Optional[int],
-    error: Optional[str],
+    lines: int | None,
+    words: int | None,
+    error: str | None,
 ) -> None:
     """
     Обновляет запись о файле после обработки.

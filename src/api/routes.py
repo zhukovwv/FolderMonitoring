@@ -1,4 +1,4 @@
-from typing import Annotated, List
+from typing import Annotated
 
 from fastapi import APIRouter, Depends
 from fastapi.concurrency import run_in_threadpool
@@ -33,6 +33,6 @@ async def stats(db: DBSession) -> StatsOut:
     )
 
 
-@router.get("/files", response_model=List[FileOut])
-async def files(db: DBSession) -> List[FileOut]:
+@router.get("/files", response_model=list[FileOut])
+async def files(db: DBSession) -> list[FileOut]:
     return await run_in_threadpool(get_last_files, db, FILES_LIMIT)

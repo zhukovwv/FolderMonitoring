@@ -48,9 +48,4 @@ def get_last_files(db: Session, limit: int = 20) -> list[type[FileRecord]]:
     Returns:
         Список ORM-объектов FileRecord
     """
-    return (
-        db.query(FileRecord)
-        .order_by(FileRecord.id.desc())
-        .limit(limit)
-        .all()
-    )
+    return db.query(FileRecord).order_by(FileRecord.id.desc()).limit(limit).all()

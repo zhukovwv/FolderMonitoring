@@ -1,8 +1,8 @@
-from typing import TypedDict, Optional
+from typing import TypedDict
 
 
 class FileProcessResult(TypedDict):
-    status: str          # "OK" | "FAILED"
+    status: str  # "OK" | "FAILED"
     lines: int
     words: int
-    error: Optional[str]
+    error: str | None

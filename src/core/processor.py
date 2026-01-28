@@ -1,12 +1,10 @@
-from typing import Callable, List
-
 from src.config.logger import log_event
 from src.config.settings import RETRY_DELAYS
 from src.core.types import FileProcessResult
 from src.core.utils import retry
 
 
-def _read_file(path: str) -> List[str]:
+def _read_file(path: str) -> list[str]:
     with open(path, encoding="utf-8") as f:
         return f.readlines()
 

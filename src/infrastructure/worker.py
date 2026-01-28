@@ -2,9 +2,9 @@ import threading
 from queue import Empty, Queue
 from typing import Protocol
 
-from src.core.types import FileProcessResult
 from src.config.logger import log_event
 from src.core.processor import process_file
+from src.core.types import FileProcessResult
 from src.infrastructure.database import update_file_record
 
 
