@@ -1,41 +1,33 @@
 from fastapi import APIRouter
 from fastapi.concurrency import run_in_threadpool
-from sqlalchemy import func
 
-from src.infrastructure.database import SessionLocal, FileRecord
+from src.infrastructure.repository import get_stats, get_last_files
 from src.infrastructure.queue_manager import file_queue
+from src.api.schemas import FileOut, HealthOut, StatsOut
+from typing import List
+from fastapi import Depends
+from sqlalchemy.orm import Session
+from src.infrastructure.database import get_db_session
 
 
 router = APIRouter()
 
 
-@router.get("/health")
+@router.get("/health", response_model=HealthOut)
 async def health():
     return {"status": "ok"}
 
 
-def get_stats_sync():
-    db = SessionLocal()
-    total = db.query(func.count(FileRecord.id)).scalar()
-    ok = db.query(func.count(FileRecord.id)).filter(FileRecord.status == "OK").scalar()
-    failed = db.query(func.count(FileRecord.id)).filter(FileRecord.status == "FAILED").scalar()
-    db.close()
-    return total, ok, failed
+@router.get("/stats", response_model=StatsOut)
+async def stats(db: Session = Depends(get_db_session)):
+    stats_data = await run_in_threadpool(get_stats, db)
+
+    return {
+        **stats_data,
+        "queued": file_queue.qsize(),
+    }
 
 
-@router.get("/stats")
-async def stats():
-    total, ok, failed = await run_in_threadpool(get_stats_sync)
-    return {"total": total, "ok": ok, "failed": failed, "queued": file_queue.qsize()}
-
-
-def get_files_sync():
-    db = SessionLocal()
-    records = db.query(FileRecord).order_by(FileRecord.id.desc()).limit(20).all()
-    db.close()
-    return [r.__dict__ for r in records]
-
-
-@router.get("/files")
-async def files():
-    return await run_in_threadpool(get_files_sync)
+@router.get("/files", response_model=List[FileOut])
+async def files(db: Session = Depends(get_db_session)):
+    return await run_in_threadpool(get_last_files, db, 20)

@@ -4,3 +4,4 @@ sqlalchemy
 pytest
 fastapi
 uvicorn
+pydantic

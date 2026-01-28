@@ -5,7 +5,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
 from src.api.routes import router
-from src.infrastructure.database import Base
+from src.infrastructure.database import Base, get_db_session
 
 TEST_DB_URL = "sqlite:///./test_files.db"
 
@@ -22,24 +22,28 @@ def setup_database():
 
 @pytest.fixture(autouse=True)
 def clean_tables():
-    """Очищаем таблицы перед КАЖДЫМ тестом"""
     with engine.begin() as conn:
         for table in reversed(Base.metadata.sorted_tables):
             conn.execute(table.delete())
 
 
 @pytest.fixture
-def db_session(monkeypatch):
-    monkeypatch.setattr("src.infrastructure.database.SessionLocal", TestingSessionLocal)
-    monkeypatch.setattr("src.api.routes.SessionLocal", TestingSessionLocal)
-
+def db_session():
+    """Одна сессия, которую будут использовать И тест, И API"""
     db = TestingSessionLocal()
     yield db
     db.close()
 
 
 @pytest.fixture
-def client():
+def client(db_session):
     app = FastAPI()
     app.include_router(router)
+
+    # 👇 API будет использовать ТУ ЖЕ сессию что и тест
+    def override_get_db():
+        yield db_session
+
+    app.dependency_overrides[get_db_session] = override_get_db
+
     return TestClient(app)
