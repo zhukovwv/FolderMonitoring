@@ -30,15 +30,13 @@ class FileEventHandler(FileSystemEventHandler):
         if not FILE_PATTERN.match(filename):
             return
 
-        log_event("detected", "File detected", path=path)
+        log_event("detected", "File detected", path=path, status="NEW", level="info")
 
-        # 🔒 Защита от дублей
         with self.lock:
             if path in self.processing_files:
                 return
             self.processing_files.add(path)
 
-        # 📏 Стабилизация файла
         if not self._wait_for_stable_size(path):
             log_event("failed", "File size not stable", path=path, status="FAILED")
             with self.lock:
@@ -46,7 +44,7 @@ class FileEventHandler(FileSystemEventHandler):
             return
 
         self.queue.put(path)
-        log_event("queued", "File added to queue", path=path, status="QUEUED")
+        log_event("queued", "File queued for processing", path=path, status="QUEUED", level="info")
 
     def _wait_for_stable_size(self, path, wait_time=2):
         try:
@@ -59,7 +57,6 @@ class FileEventHandler(FileSystemEventHandler):
             return False
 
     def mark_done(self, path):
-        """Вызывается worker'ом после обработки файла"""
         with self.lock:
             self.processing_files.discard(path)
 
