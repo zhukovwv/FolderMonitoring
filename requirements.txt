@@ -21,7 +21,7 @@ pytest==9.0.2
 python-dotenv==1.2.1
 ruff==0.14.14
 SQLAlchemy==2.0.46
-starlette==0.52.1
+starlette
 typing-inspection==0.4.2
 typing_extensions==4.15.0
 uvicorn==0.40.0
