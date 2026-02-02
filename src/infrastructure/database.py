@@ -19,6 +19,17 @@ class Base(DeclarativeBase):
     """Базовый класс для всех ORM-моделей."""
 
 
+# ---------- DB Initialization ----------
+
+
+def init_db() -> None:
+    """
+    Создаёт таблицы БД, если они ещё не существуют.
+    Должно вызываться при старте приложения.
+    """
+    Base.metadata.create_all(bind=engine)
+
+
 # ---------- ORM Model ----------
 
 
